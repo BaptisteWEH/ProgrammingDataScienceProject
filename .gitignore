@@ -1,0 +1,37 @@
+# Large data files (never commit raw OpenSky or external datasets)
+data/*.csv
+data/*.csv.gz
+data/*.parquet
+data/*.part
+*.zip
+
+# Keep directory placeholders tracked in Git
+!data/.gitkeep
+!deliverables/.gitkeep
+
+# Local course instruction PDF (keep locally, do not publish on public repo)
+Final_project.pdf
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,10 @@
+pandas
+numpy
+plotly
+dash
+mlxtend
+scikit-learn
+statsmodels
+requests
+jupyter
+ipykernel
