@@ -1,4 +1,4 @@
-# Byte-compiled / optimized / DLL files
+﻿# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
 *$py.class
@@ -224,4 +224,3 @@ __marimo__/
 
 # Decompressed flight data (regenerate from the .csv.gz files)
 flightlist_*.csv
-flightlist_*.csv.gz
