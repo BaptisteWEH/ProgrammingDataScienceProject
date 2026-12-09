@@ -48,8 +48,8 @@ Every method is a Python function with a comment giving its name, input and outp
 | `Merceron_notebook.ipynb` | **Final team notebook** (all steps and queries, main block, results) |
 | `flightlist_*.csv.gz` | The two monthly data files |
 | `requirements.txt` | Python libraries needed to run the notebook |
-| `exports/dashboard_export.html` | Export of the dashboard: one 16:9 slide per page, interactive charts (open it in a browser) |
-| `exports/dashboard_export.pdf` | Same export as a PDF (one slide per page), proof of the dashboard |
+| `exports/Merceron_dashboard.html` | Export of the dashboard: one 16:9 slide per page, interactive charts (open it in a browser) |
+| `exports/Merceron_dashboard.pdf` | Same export as a PDF (one slide per page), proof of the dashboard |
 
 ## How to run
 
@@ -70,7 +70,7 @@ The last step of the main block builds the dashboard and starts it:
 - 7 pages, one per question: Overview, Data & quality, Flight types (Query 1), Flight profiles (Query 2), Recovery over time and Forecast (Query 3), Hubs & routes (Query 4, with a region selector);
 - the app keeps running as long as the notebook kernel is running. If port 8050 is already used (for example after running the main block twice), restart the kernel or change the `port` value in the main block.
 
-The same run also saves `exports/dashboard_export.html`. To get the PDF version, open this file in a browser and use *Print → Save as PDF*.
+The same run also saves `exports/Merceron_dashboard.html`. To get the PDF version, open this file in a browser and use *Print → Save as PDF*.
 
 ## Limits
 
