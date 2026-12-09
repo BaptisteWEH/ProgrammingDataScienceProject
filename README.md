@@ -46,8 +46,6 @@ Every method is a Python function with a comment giving its name, input and outp
 | File | Description |
 |---|---|
 | `Merceron_notebook.ipynb` | **Final team notebook** (all steps and queries, main block, results) |
-| `Demougeot_Query1_Query2.ipynb` | Working notebook of Query 1 and Query 2 |
-| `SoulezBarselo_Query4_Spatial_v3.ipynb` | Working notebook of Query 3 and Query 4 |
 | `flightlist_*.csv.gz` | The two monthly data files |
 | `requirements.txt` | Python libraries needed to run the notebook |
 
