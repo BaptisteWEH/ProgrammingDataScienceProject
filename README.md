@@ -47,6 +47,7 @@ Every method is a Python function with a comment giving its name, input and outp
 |---|---|
 | `Merceron_notebook.ipynb` | **Final team notebook** (all steps and queries, main block, results) |
 | `Merceron_slides.pdf` | Slides of the 5-minute presentation |
+| `Merceron_slides.pptx` | Same slides in PowerPoint, with speaker notes |
 | `flightlist_*.csv.gz` | The two monthly data files |
 | `requirements.txt` | Python libraries needed to run the notebook |
 | `exports/Merceron_dashboard.html` | Export of the dashboard: one 16:9 slide per page, interactive charts (open it in a browser) |
