@@ -1,111 +1,67 @@
-# OpenSky Network Air Traffic Analysis (COVID-19: April–May 2020)
+# Air traffic during the COVID-19 crisis — April vs. May 2020
 
-**Course:** Programming for Data Science — ESILV (Instructor: Hugo Alatrista-Salas)  
-**Objective:** Apply the Knowledge Discovery in Databases (KDD) process to a real-world multidimensional dataset and build an interactive visualization dashboard (Plotly + Dash) summarizing key operational insights from European air traffic during the April–May 2020 COVID-19 lockdown and early recovery phase.
+Final project of the **Programming for Data Science** course (Hugo Alatrista-Salas).
 
----
+We follow the KDD process (Knowledge Discovery in Databases) to extract and visualize useful information from a real multidimensional dataset: the list of all the flights recorded by the **OpenSky Network** in **April 2020** (peak of the COVID-19 lockdowns) and **May 2020** (beginning of the reopening), i.e. 1,931,172 flights.
 
-## 1. Team Organization & Responsibilities
+## Team
 
-| Member | Name | Role & Deliverables | Module | Git Branch |
-| :--- | :--- | :--- | :--- | :--- |
-| **Member 1** | **Timothée Soulez Barselo** *(Team Head)* | Data loading, cleaning, EDA, Query 1 (Grouping: Top 10 Airlines), repo coordination & final DVLC integration | `SoulezBarselo_notebook.ipynb` (`load_and_clean_data`, `explore_data`, `query_1_grouping`, `plot_query_1`) | `main` |
-| **Member 2** | `[TODO] FirstName FamilyName` | Query 2 — Frequent Pattern Mining (`FP-Growth` / `Apriori` association rules) | `src/member2_fpm.py` (`query_2_fpm`, `plot_query_2`) | `feat/member2-fpm` |
-| **Member 3** | `[TODO] FirstName FamilyName` | Query 3 — Spatial Clustering (`DBSCAN` / `K-Means` on departure coordinates or airport hubs) | `src/member3_spatial.py` (`query_3_spatial_clustering`, `plot_query_3`) | `feat/member3-spatial` |
-| **Member 4** | `[TODO] FirstName FamilyName` | Query 4 — Temporal Forecasting (`Holt-Winters` / `SARIMA`) & External Dataset Enrichment | `src/member4_forecast.py` (`enrich_with_external_data`, `query_4_forecasting`, `plot_query_4`) | `feat/member4-forecast` |
-| **Member 5** | `[TODO] FirstName FamilyName` | Interactive Dash Dashboard assembling all 4 Plotly figures + static HTML proof export | `src/member5_dashboard.py` (`launch_dashboard`) | `feat/member5-dashboard` |
+| Member | Role |
+|---|---|
+| **Edgar Merceron** (Team Leader) | GitHub repository & README, data loading, cleaning & exploration, main block assembly |
+| Nils Demougeot | Query 1: Aggregation / Grouping & Query 2: Frequent Pattern Mining |
+| Baptiste Wehry | Query 3: Temporal Analysis & Forecasting |
+| Timothée Soulez Barselo | Query 4: Spatial Analysis & Clustering |
+| Sacha Sommier | Python Dash Dashboard & HTML/PDF export |
 
----
+## Dataset
 
-## 2. Multidimensional Dataset Description
+*Crowdsourced air traffic data from The OpenSky Network 2020* — X. Olive, M. Strohmeier, J. Lübbe, Zenodo, DOI [10.5281/zenodo.7923702](https://doi.org/10.5281/zenodo.7923702) (non-commercial license).
+Reference paper: M. Strohmeier et al., *Crowdsourced air traffic data from the OpenSky Network 2019–2020*, Earth System Science Data 13(2), 2021, [doi:10.5194/essd-13-357-2021](https://doi.org/10.5194/essd-13-357-2021).
 
-### Primary Dataset — The OpenSky Network (COVID-19 Air Traffic)
-* **Source:** Crowdsourced Air Traffic Data from The OpenSky Network (Zenodo DOI: [`10.5281/zenodo.7923702`](https://zenodo.org/records/7923702))
-* **Selected Window:** **April–May 2020** (`flightlist_20200401_20200430.csv.gz` and `flightlist_20200501_20200531.csv.gz`), capturing the deepest trough of European lockdowns in April 2020 followed by the initial recovery in May 2020 (`224,693` cleaned European departure flights across 61 days).
-* **Multidimensional Structure:**
-  1. **Temporal Dimension:** `firstseen` (UTC timestamp of first ADS-B signal), `lastseen` (UTC timestamp of last ADS-B signal), `day` (UTC flight date), and derived `duration_min`.
-  2. **Spatial Dimension:** `latitude_1`, `longitude_1`, `altitude_1` (first detected position), `latitude_2`, `longitude_2`, `altitude_2` (last detected position), and four-letter ICAO airport codes `origin` and `destination`.
-  3. **Analytical Dimension:** `callsign` (ATC flight identifier), derived 3-letter ICAO `airline` designator, `icao24` (unique transponder ID), and `typecode` (aircraft model, e.g., `A320`, `B738`, `B752`).
+Files used (stored in this repository):
+- `flightlist_20200401_20200430.csv.gz` — April 2020 (842,905 flights)
+- `flightlist_20200501_20200531.csv.gz` — May 2020 (1,088,267 flights)
 
-### External Dataset (+1 Bonus Point) — OurAirports
-* **Source:** OurAirports Global Airport Database ([`airports.csv`](https://davidmegginson.github.io/ourairports-data/airports.csv))
-* **Purpose:** Maps OpenSky 4-letter ICAO `origin` and `destination` codes (`ident`) to human-readable airport names, ISO country codes (`iso_country`), municipalities, and airport types (`large_airport`, `medium_airport`, etc.) to enrich spatial and temporal interpretations.
+The dataset is multidimensional:
+- **temporal:** `firstseen`, `lastseen`, `day`;
+- **spatial:** `origin`, `destination`, first and last positions (`latitude_1/2`, `longitude_1/2`, `altitude_1/2`);
+- **analytical:** `callsign`, `number`, `icao24`, `registration`, `typecode`.
 
-> **Note:** Raw `.csv` and `.csv.gz` files are excluded from Git via `.gitignore`. Use `scripts/download_data.py` to fetch them automatically into `data/`.
+## What the notebook does
 
----
+| Step | Content | Technique |
+|---|---|---|
+| Step 1 | Loading, exploration (data types, missing values, ranges, quality checks) and cleaning | pandas |
+| Query 1 | Evolution of each type of flight (passenger airlines, cargo airlines, private & other) between April and May | Grouping / aggregation |
+| Query 2 | Profile of each type of flight (distance, time of day, loop flights) | Frequent pattern mining (Apriori, association rules) |
+| Query 3 | Daily traffic, weekly pattern, recovery per region and forecast of 1–14 June 2020 | Moving average, Prophet forecasting, backtesting (MAE / MAPE) |
+| Query 4 | Air traffic hubs, top 50 routes and geographic rebound, World and per continent | Spatial clustering (DBSCAN with haversine distance) |
+| Dashboard | All the indicators in one interactive page | Python Dash |
 
-## 3. Repository Structure
+Every method is a Python function with a comment giving its name, input and output, and every function is called from the **main block** at the end of the notebook. Every indicator is explained in a markdown cell (how it is calculated, what it represents and how to read it).
 
-```text
-.
-├── SoulezBarselo_notebook.ipynb   # Master notebook (final self-contained DVLC deliverable)
-├── README.md                      # Project documentation, setup, and team workflow
-├── requirements.txt               # Python dependencies for all 5 team members
-├── .gitignore                     # Ignores heavy data files, venvs, and checkpoints
-├── data/
-│   └── .gitkeep                   # Local folder for downloaded OpenSky & OurAirports files
-├── scripts/
-│   └── download_data.py           # Automated downloader for Zenodo + OurAirports datasets
-├── src/
-│   ├── __init__.py                # Package initializer
-│   ├── member2_fpm.py             # Member 2 skeleton: Query 2 (Frequent Pattern Mining)
-│   ├── member3_spatial.py         # Member 3 skeleton: Query 3 (Spatial Clustering)
-│   ├── member4_forecast.py        # Member 4 skeleton: External enrichment & Query 4 (Forecasting)
-│   └── member5_dashboard.py       # Member 5 skeleton: Interactive Dash dashboard + HTML proof
-└── deliverables/
-    └── .gitkeep                   # Final slides (SoulezBarselo_slides.pdf) & dashboard proof (.html)
-```
+## Repository content
 
----
+| File | Description |
+|---|---|
+| `Merceron_notebook.ipynb` | **Final team notebook** (all steps and queries, main block, results) |
+| `Demougeot_Query1_Query2.ipynb` | Working notebook of Query 1 and Query 2 |
+| `SoulezBarselo_Query4_Spatial_v3.ipynb` | Working notebook of Query 3 and Query 4 |
+| `flightlist_*.csv.gz` | The two monthly data files |
+| `requirements.txt` | Python libraries needed to run the notebook |
 
-## 4. Quickstart & Setup Guide
+## How to run
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd <your-repo-name>
-```
-
-### 2. Create and activate a virtual environment
-```bash
-python3 -m venv .venv
-source .venv/bin/activate        # On Windows (PowerShell): .venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
 ```bash
 pip install -r requirements.txt
+jupyter notebook Merceron_notebook.ipynb
 ```
 
-### 4. Download the datasets into `data/`
-```bash
-python scripts/download_data.py
-```
-This downloads `flightlist_20200401_20200430.csv.gz`, `flightlist_20200501_20200531.csv.gz`, and `airports.csv` into `data/` without overwriting existing files.
+Then run all the cells. The notebook reads the `.csv.gz` files directly (no need to decompress them). The full run takes a few minutes: it loads 1.9 million flights, trains several Prophet models and runs DBSCAN for 7 regions.
 
-### 5. Launch the master notebook
-```bash
-jupyter notebook SoulezBarselo_notebook.ipynb
-```
+Tested with Python 3.11.
 
----
+## Limits
 
-## 5. Team Git Workflow & Anti-Penalty Checklist
-
-### Git Workflow (Avoid `.ipynb` Merge Conflicts!)
-1. **Work on your dedicated branch and module:**
-   ```bash
-   git checkout -b feat/member2-fpm   # Replace with your assigned branch name
-   ```
-2. **Implement your functions inside your assigned file in `src/memberX_*.py`** while strictly preserving the function signatures, input/output contracts, and Plotly `go.Figure` return types defined in `SoulezBarselo_notebook.ipynb`.
-3. **Never commit raw data files** (`.csv`, `.csv.gz`, `.parquet`) or `.ipynb_checkpoints/`.
-4. **Open a Pull Request into `main`** once your module runs cleanly on `df_flights` from `load_and_clean_data()`.
-5. **Final Integration:** Once all 4 feature branches are merged into `main`, the Team Head integrates all finalized functions and Markdown explanations directly into `SoulezBarselo_notebook.ipynb` so the DVLC deliverable is **100% self-contained** with every function defined and called inside `if __name__ == "__main__":`.
-
-### Grading Rubric & Anti-Penalty Checklist
-- [ ] **Function header comments (-2 pts penalty if missing):** Every function MUST be preceded by `# Function ...`, `# Input: ...`, and `# Output: ...` comments, plus inline comments explaining key lines.
-- [ ] **Human-readable Markdown explanations (-2 pts penalty if missing):** Every indicator (EDA + Queries 1–4) MUST have a Markdown cell explaining how it is calculated, what it represents, and how to interpret the results.
-- [ ] **Working Dashboard + Evidence (-2 pts penalty if missing/broken):** The Dash app must display all 4 query figures, clearly show all **5 team member names** and the **dataset name**, and export a static HTML proof (`deliverables/SoulezBarselo_dashboard.html`).
-- [ ] **Informative GitHub README (-2 pts penalty if missing):** Keep this `README.md` up to date with real member names and the final repository link.
-- [ ] **Full Team Readiness for Demo Day (-8 pts penalty if any member is absent or unable to present):** The instructor randomly picks **one** team member right before the demo to run and explain the entire `SoulezBarselo_notebook.ipynb` uploaded on DVLC. **Every member must be able to run and explain all 4 queries and the dashboard.**
+OpenSky only records the aircraft flying near one of its volunteer receivers: coverage is very good in North America and Europe and weaker elsewhere. All the results are therefore "flights recorded by OpenSky", not every flight in the world.
