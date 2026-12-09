@@ -37,7 +37,7 @@ The dataset is multidimensional:
 | Query 2 | Profile of each type of flight (distance, time of day, loop flights) | Frequent pattern mining (Apriori, association rules) |
 | Query 3 | Daily traffic, weekly pattern, recovery per region and forecast of 1–14 June 2020 | Moving average, Prophet forecasting, backtesting (MAE / MAPE) |
 | Query 4 | Air traffic hubs, top 50 routes and geographic rebound, World and per continent | Spatial clustering (DBSCAN with haversine distance) |
-| Dashboard | All the indicators in one interactive page | Python Dash |
+| Dashboard | All the results on 7 interactive 16:9 pages (overview, data quality, one page per query), with an HTML/PDF export | Python Dash, Plotly |
 
 Every method is a Python function with a comment giving its name, input and output, and every function is called from the **main block** at the end of the notebook. Every indicator is explained in a markdown cell (how it is calculated, what it represents and how to read it).
 
@@ -48,6 +48,8 @@ Every method is a Python function with a comment giving its name, input and outp
 | `Merceron_notebook.ipynb` | **Final team notebook** (all steps and queries, main block, results) |
 | `flightlist_*.csv.gz` | The two monthly data files |
 | `requirements.txt` | Python libraries needed to run the notebook |
+| `exports/dashboard_export.html` | Export of the dashboard: one 16:9 slide per page, interactive charts (open it in a browser) |
+| `exports/dashboard_export.pdf` | Same export as a PDF (one slide per page), proof of the dashboard |
 
 ## How to run
 
@@ -59,6 +61,16 @@ jupyter notebook Merceron_notebook.ipynb
 Then run all the cells. The notebook reads the `.csv.gz` files directly (no need to decompress them). The full run takes a few minutes: it loads 1.9 million flights, trains several Prophet models and runs DBSCAN for 7 regions.
 
 Tested with Python 3.11.
+
+### Dashboard
+
+The last step of the main block builds the dashboard and starts it:
+
+- open the link printed under the main block, **http://127.0.0.1:8050/**, in a browser (F11 for full screen during a presentation);
+- 7 pages, one per question: Overview, Data & quality, Flight types (Query 1), Flight profiles (Query 2), Recovery over time and Forecast (Query 3), Hubs & routes (Query 4, with a region selector);
+- the app keeps running as long as the notebook kernel is running. If port 8050 is already used (for example after running the main block twice), restart the kernel or change the `port` value in the main block.
+
+The same run also saves `exports/dashboard_export.html`. To get the PDF version, open this file in a browser and use *Print → Save as PDF*.
 
 ## Limits
 

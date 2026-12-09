@@ -4,5 +4,5 @@ scikit-learn
 plotly
 mlxtend>=0.23
 prophet
-dash
+dash>=2.11
 jupyter
