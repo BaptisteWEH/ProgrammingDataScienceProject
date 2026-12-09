@@ -224,3 +224,4 @@ __marimo__/
 
 # Decompressed flight data (regenerate from the .csv.gz files)
 flightlist_*.csv
+labs/
